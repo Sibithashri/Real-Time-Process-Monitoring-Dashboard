@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Real-Time Process Monitoring Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            width: 25%;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        th {
+            background: #007bff;
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Real-Time Process Monitoring Dashboard</h1>
+
+<div class="stats">
+    <div class="card">
+        <h3>CPU Usage</h3>
+        <h2 id="cpu">--%</h2>
+    </div>
+    <div class="card">
+        <h3>Memory Usage</h3>
+        <h2 id="memory">--%</h2>
+    </div>
+    <div class="card">
+        <h3>Total Processes</h3>
+        <h2 id="count">--</h2>
+    </div>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>PID</th>
+            <th>Name</th>
+            <th>CPU (%)</th>
+            <th>Memory (MB)</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody id="processTable"></tbody>
+</table>
+
+<script>
+    async function loadSystemData() {
+        const response = await fetch("/system");
+        const data = await response.json();
+
+        document.getElementById("cpu").innerText = data.cpu_usage + "%";
+        document.getElementById("memory").innerText = data.memory_usage + "%";
+        document.getElementById("count").innerText = data.process_count;
+
+        const table = document.getElementById("processTable");
+        table.innerHTML = "";
+
+        data.processes.slice(0, 50).forEach(proc => {
+            const row = `
+                <tr>
+                    <td>${proc.pid}</td>
+                    <td>${proc.name}</td>
+                    <td>${proc.cpu}</td>
+                    <td>${proc.memory}</td>
+                    <td>${proc.status}</td>
+                </tr>
+            `;
+            table.innerHTML += row;
+        });
+    }
+
+    loadSystemData();
+    setInterval(loadSystemData, 2000);
+</script>
+
+</body>
+</html>
